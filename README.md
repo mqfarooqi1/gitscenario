@@ -11,6 +11,7 @@
   <a href="#evidence-classes">Evidence</a> ·
   <a href="#behavioural-review-of-pull-requests">Pull request review</a> ·
   <a href="#install-and-run">Install</a> ·
+  <a href="#use-it-from-coding-agents-mcp">Agents (MCP)</a> ·
   <a href="#safe-on-untrusted-code">Safety</a> ·
   <a href="https://mqfarooqi1.github.io/gitscenario/">Website</a>
 </p>
@@ -146,6 +147,31 @@ jobs:
 The `sarif-file` output can be passed to `github/codeql-action/upload-sarif` to show
 findings in code scanning.
 
+## Use it from coding agents (MCP)
+
+`gitscenario mcp` serves an atlas to any MCP client, so an agent can check which
+behaviour the tests specify before it changes code:
+
+```bash
+pip install "gitscenario[mcp]"
+gitscenario scan .                 # writes .gitscenario/atlas.json
+gitscenario mcp --atlas .gitscenario
+```
+
+```json
+{ "mcpServers": { "gitscenario": { "command": "gitscenario", "args": ["mcp", "--atlas", ".gitscenario"] } } }
+```
+
+| Tool | Answers |
+|---|---|
+| `atlas_summary` | which repository and commit, how many scenarios, assertions and expected errors |
+| `search_scenarios` | scenarios matching words in titles, test names, docstrings and assertions |
+| `get_scenario` | one scenario with inputs, assertions, expected errors and its source span |
+| `scenarios_for_symbol` | scenarios whose tests call `pkg.mod.func`, `pkg.mod` or `func` |
+| `scenarios_for_file` | scenarios in a test file, or that exercise a source file |
+
+All tools are read-only. Results say they are test claims, not runtime facts.
+
 ## Safe on untrusted code
 
 - Never imports, builds, installs or runs anything from the repository it reads.
@@ -169,6 +195,7 @@ src/gitscenario/
   compare.py    behavioural comparison between revisions
   review.py     pull-request review: merge-base diff, rules, subject mapping
   review_report.py  PR comment, JSON, SARIF and annotation output
+  mcp_server.py MCP server: read-only atlas tools for coding agents
   export.py     Markdown / HTML exports;  viewer.html  single-file viewer
   cli.py        command-line interface
 docs/           competitive analysis, PRD, architecture, ADRs, BIR spec, threat model

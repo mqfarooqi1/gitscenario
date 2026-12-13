@@ -26,6 +26,7 @@
     <a href="#evidence">Evidence</a>
     <a href="#review">Pull request review</a>
     <a href="#install">Install</a>
+    <a href="#agents">Agents</a>
     <a href="#safety">Safety</a>
     <a class="gh" href="https://github.com/mqfarooqi1/gitscenario">GitHub</a>
   </nav>
@@ -175,6 +176,25 @@ gitscenario scan examples/python-cart
 gitscenario search "unknown coupon"
 gitscenario serve
 gitscenario review origin/main HEAD</code></pre>
+  </div>
+</section>
+
+<section class="band" id="agents" aria-labelledby="ag-h">
+  <h2 class="legend" id="ag-h">Ask it from a coding agent</h2>
+  <div class="body">
+    <p class="wide">Before an agent changes a function, it can ask which scenarios specify that
+      function's behaviour. <code>gitscenario mcp</code> serves the atlas over the Model Context
+      Protocol with five read-only tools.</p>
+    <pre class="code" tabindex="0"><code>pip install "gitscenario[mcp]"
+gitscenario scan .
+gitscenario mcp --atlas .gitscenario</code></pre>
+    <ul class="facts">
+      <li><code>scenarios_for_file</code> and <code>scenarios_for_symbol</code> show the tests
+        that cover code the agent is about to edit.</li>
+      <li><code>get_scenario</code> returns the assertions and the exact source span, so the
+        agent can cite its evidence.</li>
+      <li>Every answer says it is a test claim, not a runtime fact.</li>
+    </ul>
   </div>
 </section>
 

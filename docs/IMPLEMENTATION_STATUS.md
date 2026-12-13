@@ -41,11 +41,18 @@ As of 2026-12-13, version 0.1.0.dev0 (not released, not published to PyPI).
 | Markdown / JSON / SARIF 2.1.0 / annotation output | Done | `test_cli_review_*`, `test_annotations_cannot_inject_*`, `test_markdown_is_capped` |
 | Composite GitHub Action | Done; verified on GitHub 2026-12-13 with a throwaway PR (run 49101494628): comment posted, updated in place on re-run, GS105 annotation on the focused line, job failed in the policy step | `action.yml`, `.github/workflows/behaviour-review.yml` |
 
+## Agent access
+
+| Capability | Status | Verified by |
+|---|---|---|
+| MCP server, five read-only tools (`gitscenario mcp`) | Done | `tests/test_mcp_server.py`, including a real in-memory MCP client session (mutation-checked: path validation, segment-only prefixes, reload, error reporting) |
+| Project website and logo (`site/`) | Built; deploys once the repository is public (free plan has no Pages for private repositories) | checked in a browser at 1400 px and 375 px |
+
 ## Verification at this point
 
-- `pytest`: 136 passed, 2 skipped (network test opt-in; symlink test skipped on Windows
-  without privileges; count as of the `review` addition, 2026-12-13). The network test passed when run with `GITSCENARIO_NETWORK_TESTS=1`.
-- `ruff check`, `ruff format --check`: clean. `mypy --strict` on `src/`: clean (18 files).
+- `pytest`: 149 passed, 2 skipped (network test opt-in; symlink test skipped on Windows
+  without privileges; count as of the MCP server addition, 2026-12-13). The network test passed when run with `GITSCENARIO_NETWORK_TESTS=1`.
+- `ruff check`, `ruff format --check`: clean. `mypy --strict` on `src/`: clean (19 files).
 - Benchmarks: see docs/research/BENCHMARKS.md.
 - CI workflow (`.github/workflows/ci.yml`) passed on all 6 jobs for ed8a3f5.
 

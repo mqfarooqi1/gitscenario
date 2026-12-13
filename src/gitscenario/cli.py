@@ -1,6 +1,6 @@
 """Command-line interface.
 
-Commands: scan, search, explain, export, compare, review, serve and schema.
+Commands: scan, search, explain, export, compare, review, serve, mcp and schema.
 """
 
 from __future__ import annotations
@@ -294,6 +294,17 @@ def cmd_serve(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_mcp(a: argparse.Namespace) -> int:
+    import importlib.util
+
+    if importlib.util.find_spec("mcp") is None:
+        raise CliError('the MCP server needs the extra: pip install "gitscenario[mcp]"')
+    from gitscenario.mcp_server import run
+
+    run(a.atlas)
+    return 0
+
+
 def cmd_schema(a: argparse.Namespace) -> int:
     text = json.dumps(json_schema(), indent=2, sort_keys=True) + "\n"
     if a.output:
@@ -387,6 +398,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--port", type=int, default=8765)
     s.add_argument("-q", "--quiet", action="store_true")
     s.set_defaults(func=cmd_serve)
+
+    s = sub.add_parser(
+        "mcp", help="serve an atlas to coding agents over MCP (stdio; needs the [mcp] extra)"
+    )
+    s.add_argument("--atlas", type=Path, default=DEFAULT_OUT)
+    s.set_defaults(func=cmd_mcp)
 
     s = sub.add_parser("schema", help="print the BIR JSON Schema")
     s.add_argument("-o", "--output", type=Path)
