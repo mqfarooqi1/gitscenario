@@ -25,17 +25,10 @@ jobs:
     if: ${{ !github.event.repository.private }}
     uses: ./.github/workflows/web-wheels.yml
 
-  deploy:
-    # GitHub Pages is unavailable for private repositories on the free plan; skip quietly.
+  build:
     if: ${{ !github.event.repository.private }}
     needs: wheels
     runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -56,5 +49,18 @@ jobs:
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
+
+  deploy:
+    # GitHub Pages is unavailable for private repositories on the free plan; skip quietly.
+    if: ${{ !github.event.repository.private }}
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v5
