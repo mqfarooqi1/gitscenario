@@ -16,9 +16,8 @@ permissions:
   contents: read
 
 env:
-  # Pyodide ships tree-sitter 0.23.2, which reads grammar ABI 14; these grammar
-  # releases are the newest that use it.
-  GRAMMARS: tree-sitter-javascript==0.23.1 tree-sitter-typescript==0.23.2
+  # Pyodide ships tree-sitter 0.23.2, which reads grammar ABI 14; the grammar
+  # tags cloned below (javascript v0.23.1, typescript v0.23.2) use it.
   PYODIDE: "314.0.8"
 
 jobs:
@@ -32,17 +31,21 @@ jobs:
         with:
           python-version: "3.14"
       - name: Fetch grammar sources
+        # From the release tags: the PyPI source archive of tree-sitter-javascript
+        # 0.23.1 leaves out src/tree_sitter/parser.h and cannot be compiled.
         run: |
           python -m pip install build "cibuildwheel==4.4.*"
-          python -m pip download --no-binary :all: --no-deps -d sdists $GRAMMARS
-          ls sdists
+          git clone -q --depth 1 --branch v0.23.1 https://github.com/tree-sitter/tree-sitter-javascript src-js
+          git clone -q --depth 1 --branch v0.23.2 https://github.com/tree-sitter/tree-sitter-typescript src-ts
+          git -C src-js rev-parse HEAD
+          git -C src-ts rev-parse HEAD
       - name: Build grammar wheels for Pyodide
         env:
           CIBW_PLATFORM: pyodide
           CIBW_BUILD: cp314-pyodide_wasm32
           CIBW_PYODIDE_VERSION: ${{ env.PYODIDE }}
         run: |
-          for s in sdists/*.tar.gz; do python -m cibuildwheel --output-dir wheels "$s"; done
+          for s in src-js src-ts; do python -m cibuildwheel --output-dir wheels "$s"; done
           ls -la wheels
       - name: Build the gitscenario wheel
         run: python -m build --wheel --outdir wheels .
