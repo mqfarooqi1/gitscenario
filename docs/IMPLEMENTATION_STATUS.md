@@ -39,7 +39,7 @@ As of 2026-12-13, version 0.1.0.dev0 (not released, not published to PyPI).
 | `review` against the merge-base, rules GS101–GS108 | Done | `tests/test_review.py` (mutation-checked: merge-base, focus rule, escaping, subject resolution) |
 | Changed file → scenario mapping (Python modules, relative JS/TS imports) | Done, heuristic | `test_subject_files`, `test_is_product_source` |
 | Markdown / JSON / SARIF 2.1.0 / annotation output | Done | `test_cli_review_*`, `test_annotations_cannot_inject_*`, `test_markdown_is_capped` |
-| Composite GitHub Action | Written; install and review steps dry-run locally 2026-12-13; not yet run on GitHub | `action.yml`, `.github/workflows/behaviour-review.yml` |
+| Composite GitHub Action | Done; verified on GitHub 2026-12-13 with a throwaway PR (run 49101494628): comment posted, updated in place on re-run, GS105 annotation on the focused line, job failed in the policy step | `action.yml`, `.github/workflows/behaviour-review.yml` |
 
 ## Verification at this point
 
@@ -64,4 +64,3 @@ As of 2026-12-13, version 0.1.0.dev0 (not released, not published to PyPI).
 - Only public GitHub repositories can be cloned; no other hosts or authentication.
 - `review` attributes re-exported symbols to the package `__init__`, so a changed module
   reached only through a re-export shows as unmapped (GS106).
-- The action's comment step is untested on GitHub until the first pull request runs it.
