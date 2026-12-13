@@ -1,6 +1,6 @@
 # Implementation status
 
-As of 2026-12-13, version 0.1.0.dev0 (not released, not published to PyPI).
+As of 2026-12-14, version 0.1.0 (prepared for PyPI; published only when the `v0.1.0` tag is approved).
 
 ## Phase 0 — foundations
 

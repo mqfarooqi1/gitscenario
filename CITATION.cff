@@ -4,7 +4,8 @@ title: "GitScenario: repository behavioural intelligence from test suites"
 type: software
 authors:
   - alias: mqfarooqi1
-version: 0.1.0.dev0
+version: 0.1.0
+date-released: 2026-12-14
 license: Apache-2.0
 repository-code: "https://github.com/mqfarooqi1/gitscenario"
 keywords:

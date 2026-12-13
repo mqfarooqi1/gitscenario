@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "gitscenario"
-version = "0.1.0.dev0"
+version = "0.1.0"
 description = "Repository behavioural intelligence: turn test suites into evidence-backed, queryable behaviour models."
 readme = "README.md"
 license = "Apache-2.0"
@@ -13,7 +13,7 @@ requires-python = ">=3.12"
 authors = [{ name = "mqfarooqi1" }]
 keywords = ["testing", "pytest", "jest", "vitest", "specification-mining", "developer-tools", "ai-agents"]
 classifiers = [
-  "Development Status :: 2 - Pre-Alpha",
+  "Development Status :: 3 - Alpha",
   "Intended Audience :: Developers",
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
@@ -39,7 +39,10 @@ dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "mcp>=2.3,<3"]
 gitscenario = "gitscenario.cli:main"
 
 [project.urls]
+Homepage = "https://mqfarooqi1.github.io/gitscenario/"
 Repository = "https://github.com/mqfarooqi1/gitscenario"
+Changelog = "https://github.com/mqfarooqi1/gitscenario/blob/main/CHANGELOG.md"
+Issues = "https://github.com/mqfarooqi1/gitscenario/issues"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/gitscenario"]

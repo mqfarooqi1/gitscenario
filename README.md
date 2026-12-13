@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="site/logo.svg" alt="GitScenario logo: contour rings around a point" width="96" height="96">
+  <img src="https://raw.githubusercontent.com/mqfarooqi1/gitscenario/main/site/logo.svg" alt="GitScenario logo: contour rings around a point" width="96" height="96">
 </p>
 
 <h1 align="center">GitScenario</h1>
@@ -21,8 +21,8 @@ searchable, evidence-backed, machine-readable model of what the software is
 specified to do. Every scenario links to the exact source lines that support
 it, and every claim says how strong its evidence is.
 
-> **Status: pre-alpha (0.1.0.dev0).** The Phase 1 vertical slice works end to
-> end. See [`docs/IMPLEMENTATION_STATUS.md`](docs/IMPLEMENTATION_STATUS.md) for
+> **Status: alpha (0.1.0).** The Phase 1 vertical slice works end to
+> end. See [`docs/IMPLEMENTATION_STATUS.md`](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/IMPLEMENTATION_STATUS.md) for
 > what is done, what is partial and what is only planned.
 
 ```text
@@ -61,7 +61,7 @@ repository URL ──► test scenarios ──► behavioural model (BIR) ──
   assertions in loops or helpers, and tests with no explicit assertion are
   reported as *unresolved*. They are not guessed.
 - **Searches** offline with SQLite FTS5.
-- **Exports** JSON (the open [BIR specification](docs/specifications/BIR.md)),
+- **Exports** JSON (the open [BIR specification](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/specifications/BIR.md)),
   Markdown, and a single-file interactive HTML viewer you can share or host
   statically.
 - **Compares** test-specified behaviour between two git refs or two atlases. It
@@ -85,6 +85,12 @@ that the claim holds today. GitScenario never presents it as runtime truth.
 ## Install and run
 
 Requires Python 3.12+ and git.
+
+```bash
+pip install gitscenario            # add [mcp] for the MCP server
+```
+
+From source, for development:
 
 ```bash
 git clone https://github.com/mqfarooqi1/gitscenario && cd gitscenario
@@ -181,7 +187,7 @@ All tools are read-only. Results say they are test claims, not runtime facts.
   pull request comment and the annotations.
 - Makes no network or language-model calls while scanning.
 
-Details: [threat model](docs/security/THREAT_MODEL.md).
+Details: [threat model](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/security/THREAT_MODEL.md).
 
 ## Project layout
 
@@ -208,22 +214,22 @@ tests/          unit, integration and end-to-end tests
 
 ## Documentation
 
-- [Competitive analysis](docs/COMPETITIVE_ANALYSIS.md)
-- [Product requirements](docs/PRODUCT_REQUIREMENTS.md)
-- [Architecture](docs/architecture/ARCHITECTURE.md) and [ADRs](docs/architecture/adr/)
-- [Writing an extractor adapter](docs/architecture/ADAPTERS.md)
-- [BIR specification](docs/specifications/BIR.md)
-- [Threat model](docs/security/THREAT_MODEL.md) · [Security policy](SECURITY.md)
-- [Dependency assessment](docs/DEPENDENCY_ASSESSMENT.md)
-- [Benchmarks](docs/research/BENCHMARKS.md)
-- [Roadmap](ROADMAP.md) · [Implementation status](docs/IMPLEMENTATION_STATUS.md)
+- [Competitive analysis](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/COMPETITIVE_ANALYSIS.md)
+- [Product requirements](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/PRODUCT_REQUIREMENTS.md)
+- [Architecture](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/architecture/ARCHITECTURE.md) and [ADRs](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/architecture/adr/)
+- [Writing an extractor adapter](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/architecture/ADAPTERS.md)
+- [BIR specification](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/specifications/BIR.md)
+- [Threat model](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/security/THREAT_MODEL.md) · [Security policy](https://github.com/mqfarooqi1/gitscenario/blob/main/SECURITY.md)
+- [Dependency assessment](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/DEPENDENCY_ASSESSMENT.md)
+- [Benchmarks](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/research/BENCHMARKS.md)
+- [Roadmap](https://github.com/mqfarooqi1/gitscenario/blob/main/ROADMAP.md) · [Implementation status](https://github.com/mqfarooqi1/gitscenario/blob/main/docs/IMPLEMENTATION_STATUS.md)
 
 ## Contributing
 
 The repository is private while the first release takes shape. It will open to
-outside contributions after that. [CONTRIBUTING.md](CONTRIBUTING.md) describes
+outside contributions after that. [CONTRIBUTING.md](https://github.com/mqfarooqi1/gitscenario/blob/main/CONTRIBUTING.md) describes
 how adapters and fixes will be accepted.
 
 ## Licence
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](https://github.com/mqfarooqi1/gitscenario/blob/main/LICENSE).
