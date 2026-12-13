@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <title>GitScenario: read what your tests promise</title>
 <meta name="description" content="GitScenario turns a repository's tests into an evidence-backed atlas of behaviour, and reviews what each pull request does to it. Static analysis only.">
@@ -39,11 +39,21 @@
     <p class="lede">GitScenario turns a repository's test suite into an atlas of behaviour:
       every scenario, input, assertion and expected error, linked to the exact line it came
       from. Then it shows reviewers what each pull request does to that atlas.</p>
+    <form class="lookup try" action="app.html" method="get">
+      <label for="repo">Map any public GitHub repository</label>
+      <div class="field">
+        <span class="prefix" aria-hidden="true">github.com/</span>
+        <input id="repo" name="repo" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+          placeholder="pallets/click" required maxlength="300">
+        <button class="btn primary" type="submit">Map its tests</button>
+      </div>
+    </form>
     <div class="actions">
-      <a class="btn primary" href="#review">Add the review to a repository</a>
+      <a class="btn" href="#review">Add the review to a repository</a>
       <a class="btn" href="https://github.com/mqfarooqi1/gitscenario">Read the source</a>
     </div>
-    <p class="note">Reads code, never runs it. Works offline on local repositories. No API key.</p>
+    <p class="note">Reads code, never runs it. The web version scans in your browser; the CLI
+      works offline. No API key.</p>
   </div>
 
   <figure class="map" aria-labelledby="map-caption">

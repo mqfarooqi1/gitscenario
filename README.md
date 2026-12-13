@@ -10,6 +10,7 @@
   <a href="#from-tests-to-an-atlas">How it works</a> ·
   <a href="#evidence-classes">Evidence</a> ·
   <a href="#behavioural-review-of-pull-requests">Pull request review</a> ·
+  <a href="#try-it-on-any-repository">Try it</a> ·
   <a href="#install-and-run">Install</a> ·
   <a href="#use-it-from-coding-agents-mcp">Agents (MCP)</a> ·
   <a href="#safe-on-untrusted-code">Safety</a> ·
@@ -81,6 +82,21 @@ repository URL ──► test scenarios ──► behavioural model (BIR) ──
 
 A test-specified scenario tells you what the tests *claim*. It does not tell you
 that the claim holds today. GitScenario never presents it as runtime truth.
+
+## Try it on any repository
+
+Open **https://mqfarooqi1.github.io/gitscenario/** and paste a public GitHub repository,
+or replace `github.com` with `mqfarooqi1.github.io/gitscenario` in any repository URL:
+
+```text
+https://github.com/pallets/click
+https://mqfarooqi1.github.io/gitscenario/pallets/click
+```
+
+The scan runs in your browser with [Pyodide](https://pyodide.org/): the page downloads
+only the test files from GitHub at one commit and runs the same scanner as the CLI. No
+server sees the code, and nothing from the repository is run. GitHub allows 60
+file-list requests an hour per network; the browser version reads up to 800 test files.
 
 ## Install and run
 
@@ -202,6 +218,7 @@ src/gitscenario/
   review.py     pull-request review: merge-base diff, rules, subject mapping
   review_report.py  PR comment, JSON, SARIF and annotation output
   mcp_server.py MCP server: read-only atlas tools for coding agents
+  web.py        file choice and scanning for the in-browser version (no network)
   export.py     Markdown / HTML exports;  viewer.html  single-file viewer
   cli.py        command-line interface
 docs/           competitive analysis, PRD, architecture, ADRs, BIR spec, threat model
