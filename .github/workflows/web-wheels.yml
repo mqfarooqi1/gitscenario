@@ -1,0 +1,63 @@
+name: Web wheels
+
+# Builds what the in-browser scanner needs that Pyodide does not ship: the
+# JavaScript and TypeScript tree-sitter grammars compiled to WebAssembly, and the
+# gitscenario wheel itself. Then it runs the browser code path under Node with the
+# same Pyodide release and checks it finds exactly the scenarios the native
+# scanner finds.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths: ["src/**", "web/**", ".github/workflows/web-wheels.yml"]
+
+permissions:
+  contents: read
+
+env:
+  # Pyodide ships tree-sitter 0.23.2, which reads grammar ABI 14; these grammar
+  # releases are the newest that use it.
+  GRAMMARS: tree-sitter-javascript==0.23.1 tree-sitter-typescript==0.23.2
+  PYODIDE: "314.0.8"
+
+jobs:
+  wheels:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Fetch grammar sources
+        run: |
+          python -m pip install build "cibuildwheel==4.4.*"
+          python -m pip download --no-binary :all: --no-deps -d sdists $GRAMMARS
+          ls sdists
+      - name: Build grammar wheels for Pyodide
+        env:
+          CIBW_PLATFORM: pyodide
+          CIBW_BUILD: cp314-pyodide_wasm32
+          CIBW_PYODIDE_VERSION: ${{ env.PYODIDE }}
+        run: |
+          for s in sdists/*.tar.gz; do python -m cibuildwheel --output-dir wheels "$s"; done
+          ls -la wheels
+      - name: Build the gitscenario wheel
+        run: python -m build --wheel --outdir wheels .
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - name: Scan the examples natively for the expected ids
+        run: |
+          python -m pip install -e .
+          python web/expected_ids.py examples/python-cart examples/ts-auth > expected.json
+      - name: Scan the examples in Pyodide and compare
+        run: |
+          npm install --no-save --no-package-lock "pyodide@$PYODIDE"
+          node web/smoke.mjs wheels expected.json examples/python-cart examples/ts-auth
+      - uses: actions/upload-artifact@v7
+        with:
+          name: web-wheels
+          path: wheels/
