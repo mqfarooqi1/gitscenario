@@ -1,0 +1,93 @@
+{
+  "gitscenario": "0.1.0.dev0",
+  "python": "3.14.10",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+  "accuracy": {
+    "scenario_precision": 1.0,
+    "scenario_recall": 1.0,
+    "count_exact_rate": 1.0,
+    "per_repo": {
+      "python-cart": {
+        "labelled": 13,
+        "extracted": 13,
+        "matched": 13,
+        "counts_exact": 13,
+        "count_mismatches": [],
+        "missing": [],
+        "unexpected": []
+      },
+      "ts-auth": {
+        "labelled": 9,
+        "extracted": 9,
+        "matched": 9,
+        "counts_exact": 9,
+        "count_mismatches": [],
+        "missing": [],
+        "unexpected": []
+      },
+      "js-queue": {
+        "labelled": 4,
+        "extracted": 4,
+        "matched": 4,
+        "counts_exact": 4,
+        "count_mismatches": [],
+        "missing": [],
+        "unexpected": []
+      }
+    }
+  },
+  "timing": [
+    {
+      "url": "https://github.com/pallets/itsdangerous",
+      "commit": "672971d66a2ef9f85151e53283113f33d642dabd",
+      "clone_s": 1.38,
+      "scan_s_median": 0.023,
+      "scan_s_all": [
+        0.049,
+        0.023,
+        0.023
+      ],
+      "files_scanned": 16,
+      "test_files": 5,
+      "scenarios": 55,
+      "assertions": 81,
+      "uncertainties": 1,
+      "diagnostics": 0
+    },
+    {
+      "url": "https://github.com/unjs/ufo",
+      "commit": "f06c800d0c59f2a4a1b9ba65eb6cb61a84419be6",
+      "clone_s": 1.08,
+      "scan_s_median": 0.031,
+      "scan_s_all": [
+        0.173,
+        0.031,
+        0.028
+      ],
+      "files_scanned": 23,
+      "test_files": 13,
+      "scenarios": 62,
+      "assertions": 66,
+      "uncertainties": 82,
+      "diagnostics": 1
+    },
+    {
+      "url": "https://github.com/pallets/click",
+      "commit": "656c391b60c93f2cb052967f7e9c66a8d678900d",
+      "clone_s": 1.34,
+      "scan_s_median": 0.719,
+      "scan_s_all": [
+        1.092,
+        0.664,
+        0.719
+      ],
+      "files_scanned": 102,
+      "test_files": 44,
+      "scenarios": 2114,
+      "assertions": 4183,
+      "uncertainties": 132,
+      "diagnostics": 13
+    }
+  ]
+}

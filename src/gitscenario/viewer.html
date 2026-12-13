@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Behavioural atlas · __TITLE__</title>
+<style>
+:root {
+  --bg: #fbfbfa; --panel: #ffffff; --ink: #1d1f23; --muted: #626873; --line: #e3e4e8;
+  --accent: #2554c7; --accent-soft: #e8eefc; --ok: #1f7a4d; --warn: #9a5b00; --bad: #b42335;
+  --code-bg: #f4f5f7; --sel: #eef2fb;
+  --mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #111318; --panel: #171a21; --ink: #e6e8ec; --muted: #9aa1ad; --line: #2a2f3a;
+    --accent: #8fb0ff; --accent-soft: #1f2a44; --ok: #5cc895; --warn: #e3a64a; --bad: #ff7a8a;
+    --code-bg: #1d212a; --sel: #1e2533;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #111318; --panel: #171a21; --ink: #e6e8ec; --muted: #9aa1ad; --line: #2a2f3a;
+  --accent: #8fb0ff; --accent-soft: #1f2a44; --ok: #5cc895; --warn: #e3a64a; --bad: #ff7a8a;
+  --code-bg: #1d212a; --sel: #1e2533;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--bg); color: var(--ink); font: 14px/1.5 var(--sans); display: flex; flex-direction: column; }
+header { display: flex; gap: 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; }
+header h1 { font-size: 15px; margin: 0; font-weight: 600; }
+header .src { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+header .spacer { flex: 1; }
+.stats { display: flex; gap: 14px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
+.stats b { color: var(--ink); font-weight: 600; }
+button, select, input { font: inherit; color: inherit; }
+button.ghost { background: none; border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button.ghost:hover { border-color: var(--accent); }
+main { flex: 1; display: grid; grid-template-columns: minmax(300px, 420px) 1fr; min-height: 0; }
+#left { border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; background: var(--panel); }
+.controls { padding: 10px; border-bottom: 1px solid var(--line); display: grid; gap: 8px; }
+#q { width: 100%; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+#q:focus, select:focus, button:focus-visible, li[role=option]:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.filters select { padding: 3px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-size: 12px; }
+#count { color: var(--muted); font-size: 12px; }
+#list { list-style: none; margin: 0; padding: 0; overflow: auto; flex: 1; }
+#list li { padding: 8px 12px; border-bottom: 1px solid var(--line); cursor: pointer; }
+#list li[aria-selected=true] { background: var(--sel); box-shadow: inset 3px 0 0 var(--accent); }
+#list .t { display: block; }
+#list .m { display: block; color: var(--muted); font-size: 12px; font-family: var(--mono); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tag { display: inline-block; font-size: 11px; padding: 0 6px; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); margin-left: 4px; vertical-align: 1px; }
+.tag.warn { color: var(--warn); border-color: currentColor; }
+.tag.bad { color: var(--bad); border-color: currentColor; }
+.tag.ok { color: var(--ok); border-color: currentColor; }
+#detail { overflow: auto; padding: 20px 28px 60px; min-height: 0; }
+#detail h2 { margin: 0 0 4px; font-size: 20px; }
+.sub { color: var(--muted); font-family: var(--mono); font-size: 12px; margin-bottom: 16px; word-break: break-all; }
+.notice { background: var(--accent-soft); border-radius: 6px; padding: 8px 12px; font-size: 13px; margin: 12px 0 18px; }
+section { margin: 18px 0; }
+section h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+.row { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+code, .code { font-family: var(--mono); font-size: 12.5px; background: var(--code-bg); border-radius: 4px; padding: 1px 5px; word-break: break-word; }
+.op { color: var(--accent); font-weight: 600; margin: 0 6px; }
+.neg { color: var(--bad); font-weight: 600; margin-right: 4px; }
+.line { color: var(--muted); font-size: 12px; margin-left: 8px; }
+pre.src { background: var(--code-bg); border-radius: 6px; padding: 10px 0; overflow: auto; font: 12.5px/1.55 var(--mono); margin: 0; }
+pre.src span.ln { display: inline-block; width: 4.5em; padding-right: 1em; text-align: right; color: var(--muted); user-select: none; }
+a { color: var(--accent); }
+.empty { color: var(--muted); padding: 40px; text-align: center; }
+.kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+@media (max-width: 760px) {
+  main { grid-template-columns: 1fr; grid-template-rows: 45vh 1fr; }
+  #left { border-right: 0; border-bottom: 1px solid var(--line); }
+  #detail { padding: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Behavioural atlas</h1>
+  <span class="src" id="src"></span>
+  <span class="spacer"></span>
+  <div class="stats" id="stats" aria-label="Atlas statistics"></div>
+  <button class="ghost" id="theme" type="button" aria-label="Toggle colour theme">Theme</button>
+</header>
+<main>
+  <div id="left">
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search behaviour, e.g. invalid token  (press /)" aria-label="Search scenarios" autocomplete="off">
+      <div class="filters">
+        <select id="f-fw" aria-label="Framework"><option value="">All frameworks</option></select>
+        <select id="f-file" aria-label="File"><option value="">All files</option></select>
+        <select id="f-kind" aria-label="Evidence filter">
+          <option value="">All scenarios</option>
+          <option value="exc">Expect a failure</option>
+          <option value="noassert">No explicit assertion</option>
+          <option value="unc">Has unresolved items</option>
+          <option value="skip">Skipped / todo / xfail</option>
+        </select>
+      </div>
+      <div id="count" aria-live="polite"></div>
+    </div>
+    <ul id="list" role="listbox" aria-label="Scenarios" tabindex="0"></ul>
+  </div>
+  <div id="detail" tabindex="-1" aria-live="polite"></div>
+</main>
+<script id="atlas-data" type="application/json">__ATLAS_JSON__</script>
+<script>
+"use strict";
+(function () {
+  const atlas = JSON.parse(document.getElementById("atlas-data").textContent);
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, attrs, ...kids) => {
+    const n = document.createElement(tag);
+    if (attrs) for (const [k, v] of Object.entries(attrs)) {
+      if (k === "class") n.className = v; else if (k === "text") n.textContent = v; else n.setAttribute(k, v);
+    }
+    for (const k of kids) if (k != null) n.append(k instanceof Node ? k : document.createTextNode(String(k)));
+    return n;
+  };
+  const scenarios = atlas.scenarios;
+  const byId = new Map(scenarios.map((s) => [s.id, s]));
+  const bySubject = new Map();
+  for (const s of scenarios) for (const subj of s.subjects) {
+    if (!bySubject.has(subj)) bySubject.set(subj, []);
+    bySubject.get(subj).push(s);
+  }
+  const haystack = new Map(scenarios.map((s) => [s.id, [
+    s.title, s.qualname, s.file, s.suite.join(" "),
+    s.inputs.map((i) => i.name + " " + i.value).join(" "),
+    s.assertions.map((a) => a.actual + " " + a.operator + " " + (a.expected || "")).join(" "),
+    s.exceptions.map((x) => x.exception + " " + (x.match || "")).join(" "),
+    s.subjects.join(" "),
+  ].join(" ").toLowerCase().replace(/_/g, " ")]));
+
+  // Header
+  const src = atlas.source;
+  $("src").textContent = src.location + (src.commit ? " @ " + src.commit.slice(0, 10) : "") + (src.dirty ? " (dirty)" : "");
+  const st = atlas.stats;
+  for (const [label, v] of [["scenarios", st.scenarios], ["assertions", st.assertions], ["expected failures", st.exception_expectations], ["no explicit assertion", st.scenarios_without_assertions], ["unresolved", st.uncertainties]]) {
+    $("stats").append(el("span", null, el("b", { text: String(v) }), " " + label));
+  }
+  // Filters
+  for (const fw of Object.keys(st.by_framework)) $("f-fw").append(el("option", { value: fw, text: fw + " (" + st.by_framework[fw] + ")" }));
+  for (const f of [...new Set(scenarios.map((s) => s.file))]) $("f-file").append(el("option", { value: f, text: f }));
+
+  // Theme
+  const root = document.documentElement;
+  const saved = (() => { try { return localStorage.getItem("gs-theme"); } catch { return null; } })();
+  if (saved) root.dataset.theme = saved;
+  $("theme").addEventListener("click", () => {
+    const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "light" : "dark";
+    try { localStorage.setItem("gs-theme", root.dataset.theme); } catch {}
+  });
+
+  let visible = [];
+  let current = null;
+
+  function matches(s) {
+    const fw = $("f-fw").value, file = $("f-file").value, kind = $("f-kind").value;
+    if (fw && s.framework !== fw) return false;
+    if (file && s.file !== file) return false;
+    if (kind === "exc" && !s.exceptions.length) return false;
+    if (kind === "noassert" && (s.assertions.length || s.exceptions.length)) return false;
+    if (kind === "unc" && !s.uncertainties.length) return false;
+    if (kind === "skip" && !(s.status.skipped || s.status.todo || s.status.expected_failure)) return false;
+    const terms = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+    if (!terms.length) return true;
+    const h = haystack.get(s.id);
+    return terms.every((t) => h.includes(t));
+  }
+
+  function tags(s) {
+    const out = [];
+    if (s.exceptions.length) out.push(el("span", { class: "tag bad", text: "raises" }));
+    if (!s.assertions.length && !s.exceptions.length) out.push(el("span", { class: "tag warn", text: "no assertion" }));
+    if (s.status.skipped) out.push(el("span", { class: "tag warn", text: "skipped" }));
+    if (s.status.todo) out.push(el("span", { class: "tag warn", text: "todo" }));
+    if (s.status.expected_failure) out.push(el("span", { class: "tag warn", text: "xfail" }));
+    if (s.uncertainties.length) out.push(el("span", { class: "tag", text: s.uncertainties.length + " unresolved" }));
+    return out;
+  }
+
+  function renderList() {
+    visible = scenarios.filter(matches);
+    const list = $("list");
+    list.replaceChildren();
+    const frag = document.createDocumentFragment();
+    for (const s of visible.slice(0, 2000)) {
+      const li = el("li", { role: "option", id: "opt-" + s.id, "aria-selected": String(current === s.id), tabindex: "-1" },
+        el("span", { class: "t" }, s.title, ...tags(s)),
+        el("span", { class: "m", text: s.file + ":" + s.evidence.span.start_line + " · " + s.framework }));
+      li.addEventListener("click", () => select(s.id, true));
+      frag.append(li);
+    }
+    list.append(frag);
+    $("count").textContent = visible.length + " of " + scenarios.length + " scenarios" + (visible.length > 2000 ? " (first 2000 shown)" : "");
+  }
+
+  function link(path, line) {
+    if (src.kind === "github" && src.commit) {
+      return el("a", { href: src.location + "/blob/" + src.commit + "/" + path + "#L" + line, rel: "noopener noreferrer", target: "_blank" }, path + ":" + line);
+    }
+    return el("span", { class: "code", text: path + ":" + line });
+  }
+
+  function code(t) { return el("code", { text: t }); }
+
+  function sourceBlock(span) {
+    const pre = el("pre", { class: "src", "aria-label": "Source evidence" });
+    span.snippet.split("\n").forEach((line, i) => {
+      pre.append(el("span", { class: "ln", text: String(span.start_line + i) }), line + "\n");
+    });
+    return pre;
+  }
+
+  function section(title, ...kids) { return el("section", null, el("h3", { text: title }), ...kids); }
+
+  function select(id, focusDetail) {
+    const s = byId.get(id);
+    if (!s) return;
+    current = id;
+    for (const li of $("list").children) li.setAttribute("aria-selected", String(li.id === "opt-" + id));
+    const opt = document.getElementById("opt-" + id);
+    if (opt) opt.scrollIntoView({ block: "nearest" });
+    if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+    const d = $("detail");
+    d.replaceChildren();
+    d.append(el("h2", { text: s.title }), el("div", { class: "sub", text: s.id + " · " + s.qualname }));
+    d.append(el("div", { class: "notice" }, el("b", { text: "Evidence: " + s.evidence_class.replace("_", "-") + ". " }),
+      "This is what the test asserts. GitScenario did not run it, so this is not a runtime observation."));
+    d.append(section("Test", link(s.file, s.evidence.span.start_line), " ", el("span", { class: "tag", text: s.framework }), ...tags(s)));
+    if (s.description) d.append(section("Description", el("div", { text: s.description })));
+    if (s.status.conditional) d.append(section("Runs conditionally", code(s.status.conditional)));
+    if (s.inputs.length) d.append(section("Inputs", ...s.inputs.map((i) => el("div", { class: "row" }, code(i.name), " = ", code(i.value), el("span", { class: "line", text: i.origin })))));
+    if (s.preconditions.length) d.append(section("Preconditions", ...s.preconditions.map((p) => el("div", { class: "row" },
+      el("span", { class: "tag", text: p.kind }), " ", code(p.name), p.description ? " — " + p.description : "",
+      p.evidence ? el("span", { class: "line" }, "defined at ", link(p.evidence.span.path, p.evidence.span.start_line)) : el("span", { class: "line", text: "definition not found in scanned files" })))));
+    if (s.assertions.length) d.append(section("Expected outcomes (" + s.assertions.length + ")", ...s.assertions.map((a) => el("div", { class: "row" },
+      a.negated ? el("span", { class: "neg", text: "NOT" }) : null, code(a.actual), el("span", { class: "op", text: a.operator }), a.expected ? code(a.expected) : null,
+      el("span", { class: "line", text: "line " + a.evidence.span.start_line + " · " + a.kind })))));
+    if (s.exceptions.length) d.append(section("Expected failures (" + s.exceptions.length + ")", ...s.exceptions.map((x) => el("div", { class: "row" },
+      "raises ", code(x.exception), x.match ? el("span", null, " matching ", code(x.match)) : null,
+      el("span", { class: "line", text: "via " + x.mechanism + " · line " + x.evidence.span.start_line })))));
+    if (s.subjects.length) {
+      const rows = s.subjects.map((subj) => {
+        const others = (bySubject.get(subj) || []).filter((o) => o.id !== s.id);
+        const row = el("div", { class: "row" }, code(subj), el("span", { class: "line", text: others.length + " other scenario(s) exercise this" }));
+        if (others.length) {
+          const ul = el("div", { style: "margin: 4px 0 0 12px" });
+          for (const o of others.slice(0, 8)) {
+            const a = el("a", { href: "#" + o.id, text: o.title });
+            a.addEventListener("click", (e) => { e.preventDefault(); select(o.id, true); });
+            ul.append(el("div", null, a));
+          }
+          row.append(ul);
+        }
+        return row;
+      });
+      d.append(section("Exercises (statically inferred from imports)", ...rows));
+    }
+    if (s.actions.length) d.append(section("Calls made by the test", el("div", null, ...s.actions.slice(0, 40).map((a) => el("span", { style: "margin-right:6px" }, code(a.callee))))));
+    if (s.uncertainties.length) d.append(section("Unresolved", ...s.uncertainties.map((u) => el("div", { class: "row" }, el("span", { class: "tag warn", text: u.code }), " " + u.message))));
+    d.append(section("Source evidence", sourceBlock(s.evidence.span), el("div", { class: "line", text: "sha256 " + s.evidence.span.sha256.slice(0, 16) + " · " + s.evidence.method })));
+    if (focusDetail) d.scrollTop = 0;
+  }
+
+  function move(delta) {
+    if (!visible.length) return;
+    let i = visible.findIndex((s) => s.id === current);
+    i = Math.max(0, Math.min(visible.length - 1, (i < 0 ? 0 : i + delta)));
+    select(visible[i].id, true);
+  }
+
+  let timer = null;
+  $("q").addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(renderList, 80); });
+  for (const id of ["f-fw", "f-file", "f-kind"]) $(id).addEventListener("change", renderList);
+  document.addEventListener("keydown", (e) => {
+    const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement;
+    if (e.key === "/" && !typing) { e.preventDefault(); $("q").focus(); return; }
+    if (e.key === "Escape" && e.target === $("q")) { $("q").blur(); $("list").focus(); return; }
+    if (typing) { if (e.key === "ArrowDown" && e.target === $("q")) { e.preventDefault(); move(1); $("list").focus(); } return; }
+    if (e.key === "j" || e.key === "ArrowDown") { e.preventDefault(); move(1); }
+    if (e.key === "k" || e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+  });
+  window.addEventListener("hashchange", () => { const id = location.hash.slice(1); if (byId.has(id)) select(id, true); });
+
+  renderList();
+  const initial = location.hash.slice(1);
+  if (byId.has(initial)) select(initial, true);
+  else if (visible.length) select(visible[0].id, false);
+  else $("detail").append(el("div", { class: "empty" }, "No scenarios were found. Supported today: pytest, unittest, Jest, Vitest (and describe/it-compatible) test files."));
+})();
+</script>
+</body>
+</html>

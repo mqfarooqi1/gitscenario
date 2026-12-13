@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
+
+## [Unreleased] — 0.1.0.dev0
+
+### Added
+
+- Behavioural Intermediate Representation (BIR) 0.1.0: Pydantic models, canonical JSON,
+  stable ids, content hash, version checks, published JSON Schema.
+- Hardened ingestion: GitHub URL allow-list, shallow clone with hooks, submodules, LFS,
+  credentials and redirects disabled; safe `git archive` extraction; bounded file walk.
+- Python extractor (pytest, unittest): parametrisation with pytest-compatible ids, marks,
+  fixtures and `setUp`, assertion classification, expected exceptions, uncertainties.
+- JS/TS extractor (Jest, Vitest, node:test, describe/it-compatible): modifiers, `.each`
+  tables, hooks, `expect` chains, `assert.*`, `rejects`, loop-generated test detection.
+- Behaviour graph with typed, evidence-classed edges; bounded neighbourhood traversal.
+- SQLite FTS5 search; Markdown, JSON and self-contained HTML export; localhost viewer.
+- `compare` between two git refs or two atlases.
+- CLI: `scan`, `search`, `explain`, `export`, `compare`, `serve`, `schema`.
+- Benchmarks harness with hand-labelled examples.
+
+### Fixed during development (found by tests and measurement)
+
+- `from . import x` resolved to `..x`.
+- Clean local repositories reported as dirty on Git for Windows (system `core.autocrlf`
+  was hidden from the status check).
+- Quadratic source-segment lookup in large Python test files (click: 6.89 s → 0.72 s median).
+- Line numbering drift in files containing form feeds or U+2028.

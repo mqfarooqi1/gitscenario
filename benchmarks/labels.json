@@ -1,0 +1,35 @@
+{
+  "_comment": "Hand-labelled from reading the example sources, not from gitscenario output. One row per scenario a test runner would collect: [file, qualname, param_id, assertions, exception_expectations].",
+  "python-cart": [
+    ["tests/test_pricing.py", "test_line_total_multiplies_price_by_quantity", null, 1, 0],
+    ["tests/test_pricing.py", "test_line_total_rejects_non_positive_quantity", "0", 0, 1],
+    ["tests/test_pricing.py", "test_line_total_rejects_non_positive_quantity", "-1", 0, 1],
+    ["tests/test_pricing.py", "test_apply_coupon", "SAVE10-90.0", 1, 0],
+    ["tests/test_pricing.py", "test_apply_coupon", "lowercase-code", 1, 0],
+    ["tests/test_pricing.py", "test_apply_coupon", "None-100.0", 1, 0],
+    ["tests/test_pricing.py", "test_unknown_coupon_is_rejected", null, 0, 1],
+    ["tests/test_pricing.py", "TestShipping::test_free_shipping_from_fifty", null, 1, 0],
+    ["tests/test_pricing.py", "TestShipping::test_fee_below_fifty", null, 1, 0],
+    ["tests/test_pricing.py", "TestShipping::test_currency_conversion", null, 1, 0],
+    ["tests/test_pricing.py", "PricingUnitTest::test_single_item", null, 2, 0],
+    ["tests/test_pricing.py", "PricingUnitTest::test_zero_raises", null, 0, 1],
+    ["tests/test_pricing.py", "test_smoke_runs_without_assertion", null, 0, 0]
+  ],
+  "ts-auth": [
+    ["src/auth.test.ts", "authenticate > returns the session for a valid token", null, 1, 0],
+    ["src/auth.test.ts", "authenticate > rejects an invalid token", null, 0, 1],
+    ["src/auth.test.ts", "authenticate > rejects a missing token", null, 0, 1],
+    ["src/auth.test.ts", "authorisation > token-admin may write: true", "0", 1, 0],
+    ["src/auth.test.ts", "authorisation > token-reader may write: false", "1", 1, 0],
+    ["src/auth.test.ts", "authorisation > token-reader may read: true", "2", 1, 0],
+    ["src/auth.test.ts", "authorisation > expires sessions after an hour", null, 0, 0],
+    ["src/auth.test.ts", "authorisation > audits every write", null, 1, 0],
+    ["src/auth.test.ts", "fetchProfile rejects bad tokens asynchronously", null, 0, 1]
+  ],
+  "js-queue": [
+    ["__tests__/queue.js", "Queue > pop returns items in insertion order", null, 2, 0],
+    ["__tests__/queue.js", "Queue > pop on an empty queue throws", null, 0, 1],
+    ["__tests__/queue.js", "Queue > push of [1] gives size 1", "0", 1, 0],
+    ["__tests__/queue.js", "Queue > push of [1, 2, 3] gives size 3", "1", 1, 0]
+  ]
+}

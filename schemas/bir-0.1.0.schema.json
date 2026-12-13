@@ -1,0 +1,877 @@
+{
+  "$defs": {
+    "Action": {
+      "additionalProperties": false,
+      "description": "A call made by the test body, in source order (statically inferred).",
+      "properties": {
+        "callee": {
+          "description": "Callee as written, e.g. 'client.post'.",
+          "title": "Callee",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "integer"
+        },
+        "resolved": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Import-resolved qualified name, when resolvable.",
+          "title": "Resolved"
+        }
+      },
+      "required": [
+        "callee",
+        "line"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "Assertion": {
+      "additionalProperties": false,
+      "description": "One expected outcome stated by a test.",
+      "properties": {
+        "actual": {
+          "description": "Source text of the value under test.",
+          "title": "Actual",
+          "type": "string"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "expected": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Source text of the expectation.",
+          "title": "Expected"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "equality",
+            "comparison",
+            "membership",
+            "identity",
+            "type",
+            "truthiness",
+            "exception",
+            "snapshot",
+            "call",
+            "approx",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "negated": {
+          "default": false,
+          "title": "Negated",
+          "type": "boolean"
+        },
+        "operator": {
+          "description": "Operator or matcher, e.g. '==', 'toEqual'.",
+          "title": "Operator",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "actual",
+        "operator",
+        "evidence"
+      ],
+      "title": "Assertion",
+      "type": "object"
+    },
+    "AtlasStats": {
+      "additionalProperties": false,
+      "properties": {
+        "assertions": {
+          "default": 0,
+          "title": "Assertions",
+          "type": "integer"
+        },
+        "by_framework": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "By Framework",
+          "type": "object"
+        },
+        "exception_expectations": {
+          "default": 0,
+          "title": "Exception Expectations",
+          "type": "integer"
+        },
+        "files_scanned": {
+          "default": 0,
+          "title": "Files Scanned",
+          "type": "integer"
+        },
+        "scenarios": {
+          "default": 0,
+          "title": "Scenarios",
+          "type": "integer"
+        },
+        "scenarios_without_assertions": {
+          "default": 0,
+          "title": "Scenarios Without Assertions",
+          "type": "integer"
+        },
+        "test_files": {
+          "default": 0,
+          "title": "Test Files",
+          "type": "integer"
+        },
+        "uncertainties": {
+          "default": 0,
+          "title": "Uncertainties",
+          "type": "integer"
+        }
+      },
+      "title": "AtlasStats",
+      "type": "object"
+    },
+    "BehaviourGraph": {
+      "additionalProperties": false,
+      "properties": {
+        "edges": {
+          "items": {
+            "$ref": "#/$defs/GraphEdge"
+          },
+          "title": "Edges",
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/GraphNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        }
+      },
+      "title": "BehaviourGraph",
+      "type": "object"
+    },
+    "Diagnostic": {
+      "additionalProperties": false,
+      "description": "A repository-level analysis limitation (parse failure, skipped file, ...).",
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "severity": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ],
+          "title": "Severity",
+          "type": "string"
+        }
+      },
+      "required": [
+        "severity",
+        "code",
+        "message"
+      ],
+      "title": "Diagnostic",
+      "type": "object"
+    },
+    "EvidenceClass": {
+      "description": "How strongly a behavioural claim is supported. Ordered strongest first.",
+      "enum": [
+        "observed",
+        "test_specified",
+        "documented",
+        "statically_inferred",
+        "hypothetical",
+        "unknown"
+      ],
+      "title": "EvidenceClass",
+      "type": "string"
+    },
+    "EvidenceRef": {
+      "additionalProperties": false,
+      "description": "A traceable pointer from a claim to the evidence that supports it.",
+      "properties": {
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Git commit the span was read at.",
+          "title": "Commit"
+        },
+        "evidence_class": {
+          "$ref": "#/$defs/EvidenceClass"
+        },
+        "id": {
+          "description": "Content-addressed id: 'ev_' + hash of class, method and span.",
+          "title": "Id",
+          "type": "string"
+        },
+        "method": {
+          "description": "Extraction technique, e.g. 'python-ast:assert'.",
+          "title": "Method",
+          "type": "string"
+        },
+        "span": {
+          "$ref": "#/$defs/SourceSpan"
+        }
+      },
+      "required": [
+        "id",
+        "evidence_class",
+        "method",
+        "span"
+      ],
+      "title": "EvidenceRef",
+      "type": "object"
+    },
+    "ExceptionExpectation": {
+      "additionalProperties": false,
+      "description": "A failure condition the test expects to be raised or rejected.",
+      "properties": {
+        "evidence": {
+          "$ref": "#/$defs/EvidenceRef"
+        },
+        "exception": {
+          "description": "Exception type or matcher argument as written.",
+          "title": "Exception",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "match": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Message pattern, if any.",
+          "title": "Match"
+        },
+        "mechanism": {
+          "description": "e.g. 'pytest.raises', 'assertRaises', 'toThrow'.",
+          "title": "Mechanism",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "exception",
+        "mechanism",
+        "evidence"
+      ],
+      "title": "ExceptionExpectation",
+      "type": "object"
+    },
+    "GraphEdge": {
+      "additionalProperties": false,
+      "properties": {
+        "evidence_class": {
+          "$ref": "#/$defs/EvidenceClass"
+        },
+        "evidence_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Id"
+        },
+        "method": {
+          "description": "Extraction methodology that produced the edge.",
+          "title": "Method",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "CALLS",
+            "ASSERTS",
+            "VALIDATES",
+            "EXPECTS",
+            "DEPENDS_ON",
+            "DEFINED_IN",
+            "DOCUMENTS",
+            "CONFLICTS_WITH",
+            "MAY_AFFECT",
+            "IMPLEMENTS",
+            "TRANSITIONS_TO"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "type",
+        "method",
+        "evidence_class"
+      ],
+      "title": "GraphEdge",
+      "type": "object"
+    },
+    "GraphNode": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "Scenario",
+            "Test",
+            "Function",
+            "Assertion",
+            "Exception",
+            "Fixture",
+            "Input",
+            "File",
+            "DocumentationClaim",
+            "Commit"
+          ],
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "type",
+        "label"
+      ],
+      "title": "GraphNode",
+      "type": "object"
+    },
+    "InputParameter": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "parametrize",
+            "each-table",
+            "fixture",
+            "literal"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "value": {
+          "description": "Source text of the value.",
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "value",
+        "origin"
+      ],
+      "title": "InputParameter",
+      "type": "object"
+    },
+    "Precondition": {
+      "additionalProperties": false,
+      "description": "Setup the scenario depends on: a fixture, a hook or a setUp method.",
+      "properties": {
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EvidenceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "kind": {
+          "enum": [
+            "fixture",
+            "hook",
+            "setup-method",
+            "parameter"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "kind"
+      ],
+      "title": "Precondition",
+      "type": "object"
+    },
+    "Scenario": {
+      "additionalProperties": false,
+      "description": "One behavioural scenario: a test case (or one parameterisation of it).",
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "assertions": {
+          "items": {
+            "$ref": "#/$defs/Assertion"
+          },
+          "title": "Assertions",
+          "type": "array"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Docstring, verbatim.",
+          "title": "Description"
+        },
+        "evidence": {
+          "$ref": "#/$defs/EvidenceRef",
+          "description": "The test definition itself."
+        },
+        "evidence_class": {
+          "$ref": "#/$defs/EvidenceClass",
+          "default": "test_specified"
+        },
+        "exceptions": {
+          "items": {
+            "$ref": "#/$defs/ExceptionExpectation"
+          },
+          "title": "Exceptions",
+          "type": "array"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "framework": {
+          "description": "e.g. 'pytest', 'unittest', 'jest', 'vitest'.",
+          "title": "Framework",
+          "type": "string"
+        },
+        "id": {
+          "description": "Stable id: 'sc_' + hash of language, path, qualname, param id.",
+          "title": "Id",
+          "type": "string"
+        },
+        "inputs": {
+          "items": {
+            "$ref": "#/$defs/InputParameter"
+          },
+          "title": "Inputs",
+          "type": "array"
+        },
+        "language": {
+          "enum": [
+            "python",
+            "javascript",
+            "typescript"
+          ],
+          "title": "Language",
+          "type": "string"
+        },
+        "param_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Param Id"
+        },
+        "preconditions": {
+          "items": {
+            "$ref": "#/$defs/Precondition"
+          },
+          "title": "Preconditions",
+          "type": "array"
+        },
+        "qualname": {
+          "description": "Test identity within the file, e.g. 'TestAuth::test_x'.",
+          "title": "Qualname",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ScenarioStatus"
+        },
+        "subjects": {
+          "description": "Symbols the scenario exercises (statically inferred).",
+          "items": {
+            "type": "string"
+          },
+          "title": "Subjects",
+          "type": "array"
+        },
+        "suite": {
+          "description": "Enclosing describe/class names.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Suite",
+          "type": "array"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "uncertainties": {
+          "items": {
+            "$ref": "#/$defs/Uncertainty"
+          },
+          "title": "Uncertainties",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "language",
+        "framework",
+        "file",
+        "qualname",
+        "evidence"
+      ],
+      "title": "Scenario",
+      "type": "object"
+    },
+    "ScenarioStatus": {
+      "additionalProperties": false,
+      "properties": {
+        "conditional": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "skipif/condition source text.",
+          "title": "Conditional"
+        },
+        "expected_failure": {
+          "default": false,
+          "title": "Expected Failure",
+          "type": "boolean"
+        },
+        "focused": {
+          "default": false,
+          "title": "Focused",
+          "type": "boolean"
+        },
+        "skipped": {
+          "default": false,
+          "title": "Skipped",
+          "type": "boolean"
+        },
+        "todo": {
+          "default": false,
+          "title": "Todo",
+          "type": "boolean"
+        }
+      },
+      "title": "ScenarioStatus",
+      "type": "object"
+    },
+    "SourceInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "commit": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Commit"
+        },
+        "dirty": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Working tree had uncommitted changes.",
+          "title": "Dirty"
+        },
+        "kind": {
+          "enum": [
+            "local",
+            "github",
+            "git-ref"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "location": {
+          "description": "GitHub URL, or a local directory's name only.",
+          "title": "Location",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        }
+      },
+      "required": [
+        "kind",
+        "location"
+      ],
+      "title": "SourceInfo",
+      "type": "object"
+    },
+    "SourceSpan": {
+      "additionalProperties": false,
+      "description": "A contiguous region of a source file, content-addressed by its text.",
+      "properties": {
+        "end_line": {
+          "minimum": 1,
+          "title": "End Line",
+          "type": "integer"
+        },
+        "path": {
+          "description": "POSIX path relative to the repository root.",
+          "title": "Path",
+          "type": "string"
+        },
+        "sha256": {
+          "description": "SHA-256 of the exact, untruncated snippet text (UTF-8).",
+          "title": "Sha256",
+          "type": "string"
+        },
+        "snippet": {
+          "description": "Source text of the span, possibly truncated.",
+          "title": "Snippet",
+          "type": "string"
+        },
+        "start_line": {
+          "minimum": 1,
+          "title": "Start Line",
+          "type": "integer"
+        },
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path",
+        "start_line",
+        "end_line",
+        "sha256",
+        "snippet"
+      ],
+      "title": "SourceSpan",
+      "type": "object"
+    },
+    "Uncertainty": {
+      "additionalProperties": false,
+      "description": "Something the extractor could not establish. Never silently dropped.",
+      "properties": {
+        "code": {
+          "description": "Stable machine-readable code, e.g. 'param-dynamic'.",
+          "title": "Code",
+          "type": "string"
+        },
+        "line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Line"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "Uncertainty",
+      "type": "object"
+    }
+  },
+  "$id": "https://github.com/mqfarooqi1/gitscenario/schemas/bir-0.1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "A behavioural atlas: the complete BIR document for one repository revision.",
+  "properties": {
+    "bir_version": {
+      "default": "0.1.0",
+      "title": "Bir Version",
+      "type": "string"
+    },
+    "content_hash": {
+      "default": "",
+      "description": "SHA-256 of the canonical document excluding this field.",
+      "title": "Content Hash",
+      "type": "string"
+    },
+    "diagnostics": {
+      "items": {
+        "$ref": "#/$defs/Diagnostic"
+      },
+      "title": "Diagnostics",
+      "type": "array"
+    },
+    "generator": {
+      "title": "Generator",
+      "type": "string"
+    },
+    "graph": {
+      "$ref": "#/$defs/BehaviourGraph"
+    },
+    "scenarios": {
+      "items": {
+        "$ref": "#/$defs/Scenario"
+      },
+      "title": "Scenarios",
+      "type": "array"
+    },
+    "source": {
+      "$ref": "#/$defs/SourceInfo"
+    },
+    "stats": {
+      "$ref": "#/$defs/AtlasStats"
+    }
+  },
+  "required": [
+    "generator",
+    "source"
+  ],
+  "title": "GitScenario Behavioural Intermediate Representation 0.1.0",
+  "type": "object"
+}

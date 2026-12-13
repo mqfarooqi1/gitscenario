@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: "If you use GitScenario, please cite it as below."
+title: "GitScenario: repository behavioural intelligence from test suites"
+type: software
+authors:
+  - alias: mqfarooqi1
+version: 0.1.0.dev0
+license: Apache-2.0
+repository-code: "https://github.com/mqfarooqi1/gitscenario"
+keywords:
+  - software engineering
+  - test analysis
+  - behaviour extraction
+  - static analysis
