@@ -13,6 +13,11 @@ All notable changes are recorded here. The format follows
 - `web-wheels` workflow: builds the JavaScript and TypeScript grammars for Pyodide and
   checks the browser scan finds the same scenario ids as the native one.
 
+### Fixed
+
+- The HTML viewer showed no scenario details inside a sandboxed frame: updating the URL
+  hash threw there. It is now optional, and the viewer uses no inline style attributes.
+
 ## [0.1.0] — 2026-12-14
 
 ### Added

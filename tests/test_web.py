@@ -174,3 +174,16 @@ def test_scan_files_reports_what_was_left_out() -> None:
     codes = {d["code"] for d in json.loads(out["atlas_json"])["diagnostics"]}
     assert {"file-skipped", "browser-budget", "tree-truncated"} <= codes
     assert out["summary"]["warnings"] == 2
+
+
+def test_viewer_works_inside_the_sandboxed_frame() -> None:
+    # The web page embeds the viewer in a sandboxed srcdoc frame under a hash-only CSP:
+    # there, history.replaceState throws and style attributes are refused.
+    viewer = (Path(__file__).resolve().parents[1] / "src/gitscenario/viewer.html").read_text(
+        encoding="utf-8"
+    )
+    script = viewer.split("<script>", 1)[1]
+    assert "style:" not in script and 'setAttribute("style"' not in script
+    for line in script.splitlines():
+        if "history.replaceState" in line:
+            assert line.strip().startswith("try {"), line

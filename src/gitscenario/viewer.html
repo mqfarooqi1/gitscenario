@@ -77,6 +77,8 @@ a { color: var(--accent); }
   #detail { padding: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+.others { margin: 4px 0 0 12px; }
+.callee { margin-right: 6px; }
 </style>
 </head>
 <body>
@@ -228,7 +230,8 @@ a { color: var(--accent); }
     for (const li of $("list").children) li.setAttribute("aria-selected", String(li.id === "opt-" + id));
     const opt = document.getElementById("opt-" + id);
     if (opt) opt.scrollIntoView({ block: "nearest" });
-    if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
+    // A sandboxed frame (the web version) may not change its URL; selection still works.
+    try { if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id); } catch (_) {}
     const d = $("detail");
     d.replaceChildren();
     d.append(el("h2", { text: s.title }), el("div", { class: "sub", text: s.id + " · " + s.qualname }));
@@ -252,7 +255,7 @@ a { color: var(--accent); }
         const others = (bySubject.get(subj) || []).filter((o) => o.id !== s.id);
         const row = el("div", { class: "row" }, code(subj), el("span", { class: "line", text: others.length + " other scenario(s) exercise this" }));
         if (others.length) {
-          const ul = el("div", { style: "margin: 4px 0 0 12px" });
+          const ul = el("div", { class: "others" });
           for (const o of others.slice(0, 8)) {
             const a = el("a", { href: "#" + o.id, text: o.title });
             a.addEventListener("click", (e) => { e.preventDefault(); select(o.id, true); });
@@ -264,7 +267,7 @@ a { color: var(--accent); }
       });
       d.append(section("Exercises (statically inferred from imports)", ...rows));
     }
-    if (s.actions.length) d.append(section("Calls made by the test", el("div", null, ...s.actions.slice(0, 40).map((a) => el("span", { style: "margin-right:6px" }, code(a.callee))))));
+    if (s.actions.length) d.append(section("Calls made by the test", el("div", null, ...s.actions.slice(0, 40).map((a) => el("span", { class: "callee" }, code(a.callee))))));
     if (s.uncertainties.length) d.append(section("Unresolved", ...s.uncertainties.map((u) => el("div", { class: "row" }, el("span", { class: "tag warn", text: u.code }), " " + u.message))));
     d.append(section("Source evidence", sourceBlock(s.evidence.span), el("div", { class: "line", text: "sha256 " + s.evidence.span.sha256.slice(0, 16) + " · " + s.evidence.method })));
     if (focusDetail) d.scrollTop = 0;
