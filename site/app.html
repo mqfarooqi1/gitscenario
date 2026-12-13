@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="__CSP__">
+<meta name="referrer" content="no-referrer">
+<base href="__BASE__">
+<title>GitScenario: map a repository's tests</title>
+<meta name="description" content="Paste a public GitHub repository and read what its tests specify. The scan runs in your browser.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="style.css">
+<script id="config" type="application/json">__CONFIG__</script>
+<script src="app.js" defer></script>
+</head>
+<body class="app">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="./" aria-label="GitScenario home">
+    <img src="logo.svg" alt="" width="34" height="34">
+    <span>GitScenario</span>
+  </a>
+  <nav aria-label="Site">
+    <a href="./#how">How it works</a>
+    <a href="./#install">Install</a>
+    <a class="gh" href="https://github.com/mqfarooqi1/gitscenario">GitHub</a>
+  </nav>
+</header>
+
+<main id="main" class="sheet">
+  <form class="lookup" id="lookup" action="app.html" method="get">
+    <label for="repo">Public GitHub repository</label>
+    <div class="field">
+      <span class="prefix" aria-hidden="true">github.com/</span>
+      <input id="repo" name="repo" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+        placeholder="pallets/click" required maxlength="300">
+      <button class="btn primary" type="submit">Map its tests</button>
+    </div>
+    <p class="hint">Or swap <code>github.com</code> for <code id="host-hint">this site</code> in any repository URL.</p>
+  </form>
+
+  <section id="status" class="status" hidden aria-live="polite">
+    <h1 id="title" class="repo-title"></h1>
+    <ol class="steps" id="steps">
+      <li data-step="list">Read the file list from GitHub</li>
+      <li data-step="fetch">Download the test files</li>
+      <li data-step="engine">Load the scanner in this browser</li>
+      <li data-step="scan">Read the tests</li>
+    </ol>
+    <p class="error" id="error" role="alert" hidden></p>
+  </section>
+
+  <section id="result" class="result" hidden>
+    <dl class="tally" id="tally"></dl>
+    <div class="result-actions">
+      <a class="btn" id="dl-json" download>Atlas JSON</a>
+      <a class="btn" id="dl-md" download>Markdown report</a>
+      <a class="btn" id="dl-html" download>Standalone viewer</a>
+      <a class="btn" id="on-github" rel="noopener noreferrer" target="_blank">Repository on GitHub</a>
+    </div>
+    <p class="note">Test-specified behaviour from static analysis, not runtime evidence. Nothing from
+      the repository is run; files go from GitHub to this tab and nowhere else.</p>
+    <iframe id="viewer" title="Scenario atlas" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>GitScenario is open source under Apache-2.0. The scan runs in your browser with
+    <a href="https://pyodide.org/">Pyodide</a>; GitHub allows 60 file-list requests an hour per network.</p>
+</footer>
+</body>
+</html>

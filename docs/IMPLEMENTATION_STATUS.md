@@ -46,7 +46,8 @@ As of 2026-12-14, version 0.1.0 (prepared for PyPI; published only when the `v0.
 | Capability | Status | Verified by |
 |---|---|---|
 | MCP server, five read-only tools (`gitscenario mcp`) | Done | `tests/test_mcp_server.py`, including a real in-memory MCP client session (mutation-checked: path validation, segment-only prefixes, reload, error reporting) |
-| Project website and logo (`site/`) | Built; deploys once the repository is public (free plan has no Pages for private repositories) | checked in a browser at 1400 px and 375 px |
+| Project website and logo (`site/`) | Live at https://mqfarooqi1.github.io/gitscenario/ | checked in a browser at 1400 px and 375 px |
+| In-browser scan of any public repository (`/<owner>/<repo>`) | Done | `tests/test_web.py`; `web-wheels` workflow compares Pyodide and native scenario ids; pallets/click (2,114) and colinhacks/zod (2,756) matched `gitscenario scan` exactly in a browser on 2026-12-14 |
 
 ## Verification at this point
 

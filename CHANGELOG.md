@@ -3,6 +3,16 @@
 All notable changes are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow SemVer.
 
+## [Unreleased]
+
+### Added
+
+- In-browser scanning: the website maps any public GitHub repository at
+  `/<owner>/<repo>`, running the scanner in the visitor's browser with Pyodide
+  (`gitscenario.web`, `site/app.html`, `site/worker.js`, ADR 0011).
+- `web-wheels` workflow: builds the JavaScript and TypeScript grammars for Pyodide and
+  checks the browser scan finds the same scenario ids as the native one.
+
 ## [0.1.0] — 2026-12-14
 
 ### Added
