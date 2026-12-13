@@ -24,6 +24,8 @@ All notable changes are recorded here. The format follows
   changed-file to scenario mapping, `--fail-on` policy (exit 3), and Markdown, JSON,
   SARIF 2.1.0 and GitHub annotation output.
 - Composite GitHub Action (`action.yml`) that comments once per PR and updates it in place.
+- Project website (`site/`) with a contour-map logo, deployed by `.github/workflows/pages.yml`
+  once the repository is public.
 
 ### Fixed during development (found by tests and measurement)
 

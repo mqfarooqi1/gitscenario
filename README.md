@@ -1,6 +1,19 @@
-# GitScenario
+<p align="center">
+  <img src="site/logo.svg" alt="GitScenario logo: contour rings around a point" width="96" height="96">
+</p>
 
-**Don't just read the code. Explore its behaviour.**
+<h1 align="center">GitScenario</h1>
+
+<p align="center"><strong>Read what your tests promise.</strong></p>
+
+<p align="center">
+  <a href="#from-tests-to-an-atlas">How it works</a> ·
+  <a href="#evidence-classes">Evidence</a> ·
+  <a href="#behavioural-review-of-pull-requests">Pull request review</a> ·
+  <a href="#install-and-run">Install</a> ·
+  <a href="#safe-on-untrusted-code">Safety</a> ·
+  <a href="https://mqfarooqi1.github.io/gitscenario/">Website</a>
+</p>
 
 GitScenario turns a repository's test suite into a *behavioural atlas*: a
 searchable, evidence-backed, machine-readable model of what the software is
@@ -14,6 +27,17 @@ it, and every claim says how strong its evidence is.
 ```text
 repository URL ──► test scenarios ──► behavioural model (BIR) ──► explore evidence ──► export
 ```
+
+## From tests to an atlas
+
+1. **Scan** a local directory or a public GitHub URL. Python suites are read with `ast`,
+   JavaScript and TypeScript suites with Tree-sitter.
+2. **Model** each test as a scenario: inputs, fixtures, actions, assertions, expected
+   errors and status, in an open JSON format with stable ids.
+3. **Explore** the atlas: search it, open a scenario with its source evidence, browse the
+   self-contained viewer, or compare two releases.
+4. **Review** every pull request: see which specified behaviour was removed, weakened,
+   disabled or focused, and which scenarios cover the changed code.
 
 ## What it does today
 
@@ -122,6 +146,17 @@ jobs:
 The `sarif-file` output can be passed to `github/codeql-action/upload-sarif` to show
 findings in code scanning.
 
+## Safe on untrusted code
+
+- Never imports, builds, installs or runs anything from the repository it reads.
+- Clones with hooks, submodules, LFS and credential helpers disabled, and extracts
+  revisions with `git archive` into a bounded tree with no links.
+- Treats every file name, test title and docstring as hostile text in the viewer, the
+  pull request comment and the annotations.
+- Makes no network or language-model calls while scanning.
+
+Details: [threat model](docs/security/THREAT_MODEL.md).
+
 ## Project layout
 
 ```text
@@ -139,6 +174,8 @@ src/gitscenario/
 docs/           competitive analysis, PRD, architecture, ADRs, BIR spec, threat model
 examples/       small repositories with known behaviour (also test fixtures)
 benchmarks/     labelled extraction benchmark and real-repository timing
+site/           project website (GitHub Pages) and logo
+action.yml      composite GitHub Action for pull request review
 tests/          unit, integration and end-to-end tests
 ```
 
