@@ -72,11 +72,55 @@ gitscenario explain sc_xxxxxxxx                  # id or a unique prefix
 gitscenario serve                                 # http://127.0.0.1:8765
 gitscenario export --format markdown -o atlas.md
 gitscenario compare v1.0.0 HEAD --repo path/to/repo
+gitscenario review origin/main HEAD             # behavioural review of a branch or PR
 gitscenario schema -o bir.schema.json
 ```
 
 Outputs go to `.gitscenario/`: `atlas.json` (the BIR document), `atlas.db`
 (search index), `atlas.html` (viewer) and `atlas.md` (report).
+
+## Behavioural review of pull requests
+
+`gitscenario review BASE [HEAD]` compares the tests' behaviour at the merge-base with
+the head of a change and reports findings with stable rule ids:
+
+| Rule | Severity | Finding |
+|---|---|---|
+| GS101 | warning | scenario removed |
+| GS102 | warning | scenario lost more assertions than it gained |
+| GS103 | warning | expected error no longer expected |
+| GS104 | warning | active scenario became skipped, xfail or todo |
+| GS105 | error | focused test (`.only`, `fit`, `fdescribe`) |
+| GS106 | notice | changed product file is not a resolved subject of any scenario |
+| GS107 | notice | scenario paired with its old version by title similarity only |
+| GS108 | notice | new scenario with no explicit assertion |
+
+It writes PR-comment Markdown, JSON, SARIF 2.1.0 or GitHub annotations, and exits 3 when
+a finding reaches `--fail-on` (default `error`). It also lists the existing scenarios that
+exercise each changed file, so reviewers know which specified behaviour to re-read.
+
+As a GitHub Action (static analysis only, safe on pull requests from forks):
+
+```yaml
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write   # only for the PR comment
+jobs:
+  behaviour:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0          # the merge-base needs history
+          persist-credentials: false
+      - uses: mqfarooqi1/gitscenario@main
+        with:
+          fail-on: error          # error | warning | notice | never
+```
+
+The `sarif-file` output can be passed to `github/codeql-action/upload-sarif` to show
+findings in code scanning.
 
 ## Project layout
 
@@ -88,6 +132,8 @@ src/gitscenario/
   atlas.py      scan orchestration and behaviour graph
   store.py      SQLite FTS5 search
   compare.py    behavioural comparison between revisions
+  review.py     pull-request review: merge-base diff, rules, subject mapping
+  review_report.py  PR comment, JSON, SARIF and annotation output
   export.py     Markdown / HTML exports;  viewer.html  single-file viewer
   cli.py        command-line interface
 docs/           competitive analysis, PRD, architecture, ADRs, BIR spec, threat model

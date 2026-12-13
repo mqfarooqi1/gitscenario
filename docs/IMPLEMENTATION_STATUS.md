@@ -32,13 +32,22 @@ As of 2026-12-13, version 0.1.0.dev0 (not released, not published to PyPI).
 | Version comparison | Done | `test_compare_*`, `test_compare_two_git_refs` |
 | Real example repos | Done | `examples/`, `benchmarks/labels.json` |
 
+## Phase 2 (started) — behavioural pull-request review
+
+| Capability | Status | Verified by |
+|---|---|---|
+| `review` against the merge-base, rules GS101–GS108 | Done | `tests/test_review.py` (mutation-checked: merge-base, focus rule, escaping, subject resolution) |
+| Changed file → scenario mapping (Python modules, relative JS/TS imports) | Done, heuristic | `test_subject_files`, `test_is_product_source` |
+| Markdown / JSON / SARIF 2.1.0 / annotation output | Done | `test_cli_review_*`, `test_annotations_cannot_inject_*`, `test_markdown_is_capped` |
+| Composite GitHub Action | Written; install and review steps dry-run locally 2026-12-13; not yet run on GitHub | `action.yml`, `.github/workflows/behaviour-review.yml` |
+
 ## Verification at this point
 
-- `pytest`: 111 passed, 2 skipped (network test opt-in; symlink test skipped on Windows
-  without privileges). The network test passed when run with `GITSCENARIO_NETWORK_TESTS=1`.
-- `ruff check`, `ruff format --check`: clean. `mypy --strict` on `src/`: clean (16 files).
+- `pytest`: 136 passed, 2 skipped (network test opt-in; symlink test skipped on Windows
+  without privileges; count as of the `review` addition, 2026-12-13). The network test passed when run with `GITSCENARIO_NETWORK_TESTS=1`.
+- `ruff check`, `ruff format --check`: clean. `mypy --strict` on `src/`: clean (18 files).
 - Benchmarks: see docs/research/BENCHMARKS.md.
-- CI workflow written (`.github/workflows/ci.yml`); it has not run yet.
+- CI workflow (`.github/workflows/ci.yml`) passed on all 6 jobs for ed8a3f5.
 
 ## Known limitations
 
@@ -53,3 +62,6 @@ As of 2026-12-13, version 0.1.0.dev0 (not released, not published to PyPI).
 - No per-file parse timeout.
 - Accuracy is measured only on the three bundled examples (26 scenarios).
 - Only public GitHub repositories can be cloned; no other hosts or authentication.
+- `review` attributes re-exported symbols to the package `__init__`, so a changed module
+  reached only through a re-export shows as unmapped (GS106).
+- The action's comment step is untested on GitHub until the first pull request runs it.

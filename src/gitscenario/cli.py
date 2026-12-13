@@ -1,4 +1,7 @@
-"""Command-line interface: ``gitscenario scan|search|explain|export|compare|serve|schema``."""
+"""Command-line interface.
+
+Commands: scan, search, explain, export, compare, review, serve and schema.
+"""
 
 from __future__ import annotations
 
@@ -29,10 +32,19 @@ from gitscenario.ingest import (
     open_local,
     parse_github_url,
 )
+from gitscenario.review import review
+from gitscenario.review_report import (
+    DEFAULT_MAX_CHARS,
+    review_annotations,
+    review_json,
+    review_markdown,
+    review_sarif,
+)
 from gitscenario.schema import json_schema
 from gitscenario.store import build_index, index_hash, search
 
 DEFAULT_OUT = Path(".gitscenario")
+EXIT_POLICY = 3  # review findings at or above --fail-on
 
 
 class CliError(Exception):
@@ -208,6 +220,38 @@ def cmd_compare(a: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_review(a: argparse.Namespace) -> int:
+    rv = review(
+        a.repo,
+        a.base,
+        a.head,
+        progress=None if a.quiet else (lambda m: print(m, file=sys.stderr)),
+    )
+    md = review_markdown(rv, a.max_chars)
+    outputs = {
+        a.markdown: md,
+        a.json: review_json(rv),
+        a.sarif: review_sarif(rv),
+    }
+    for path, text in outputs.items():
+        if path is not None:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+    if a.annotations:
+        sys.stdout.write(review_annotations(rv))
+    elif not any(p is not None for p in outputs):
+        sys.stdout.write(md)
+    c = rv.counts()
+    failed = rv.fails(a.fail_on)
+    if not a.quiet:
+        print(
+            f"review: {c['error']} error(s), {c['warning']} warning(s), {c['notice']} notice(s)"
+            + (f"; failing (--fail-on {a.fail_on})" if failed else ""),
+            file=sys.stderr,
+        )
+    return EXIT_POLICY if failed else 0
+
+
 def cmd_serve(a: argparse.Namespace) -> int:
     atlas = load_from(a.atlas)
     pages = {
@@ -309,6 +353,33 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("-o", "--output", type=Path)
     s.add_argument("-q", "--quiet", action="store_true")
     s.set_defaults(func=cmd_compare)
+
+    s = sub.add_parser(
+        "review",
+        help="review a change: test-specified behaviour at merge-base(BASE, HEAD) vs HEAD",
+        description="Behavioural review of a pull request or branch. Exit status 3 when a "
+        "finding reaches --fail-on.",
+    )
+    s.add_argument("base", help="base ref, e.g. origin/main or a commit id")
+    s.add_argument("head", nargs="?", default="HEAD", help="head ref (default: HEAD)")
+    s.add_argument("--repo", type=Path, default=Path(), help="local git repository")
+    s.add_argument(
+        "--fail-on",
+        choices=["error", "warning", "notice", "never"],
+        default="error",
+        help="lowest finding severity that makes the command exit 3 (default: error)",
+    )
+    s.add_argument("--markdown", type=Path, help="write the PR-comment Markdown here")
+    s.add_argument("--json", type=Path, help="write the machine-readable report here")
+    s.add_argument("--sarif", type=Path, help="write SARIF 2.1.0 for code scanning here")
+    s.add_argument(
+        "--annotations",
+        action="store_true",
+        help="print GitHub workflow annotations to stdout instead of Markdown",
+    )
+    s.add_argument("--max-chars", type=int, default=DEFAULT_MAX_CHARS, help=argparse.SUPPRESS)
+    s.add_argument("-q", "--quiet", action="store_true")
+    s.set_defaults(func=cmd_review)
 
     s = sub.add_parser("serve", help="serve the interactive atlas viewer on localhost")
     s.add_argument("--atlas", type=Path, default=DEFAULT_OUT)

@@ -18,8 +18,12 @@ All notable changes are recorded here. The format follows
 - Behaviour graph with typed, evidence-classed edges; bounded neighbourhood traversal.
 - SQLite FTS5 search; Markdown, JSON and self-contained HTML export; localhost viewer.
 - `compare` between two git refs or two atlases.
-- CLI: `scan`, `search`, `explain`, `export`, `compare`, `serve`, `schema`.
+- CLI: `scan`, `search`, `explain`, `export`, `compare`, `review`, `serve`, `schema`.
 - Benchmarks harness with hand-labelled examples.
+- `review`: behavioural review of a change against its merge-base, with rules GS101–GS108,
+  changed-file to scenario mapping, `--fail-on` policy (exit 3), and Markdown, JSON,
+  SARIF 2.1.0 and GitHub annotation output.
+- Composite GitHub Action (`action.yml`) that comments once per PR and updates it in place.
 
 ### Fixed during development (found by tests and measurement)
 

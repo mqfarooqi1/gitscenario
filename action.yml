@@ -1,0 +1,138 @@
+name: GitScenario behavioural review
+description: >-
+  Shows what a pull request does to the behaviour its tests specify: removed or weakened
+  scenarios, dropped error cases, disabled or focused tests, and the scenarios that
+  exercise the changed code. Static analysis only; never runs repository code.
+author: mqfarooqi1
+branding:
+  icon: git-pull-request
+  color: blue
+
+inputs:
+  base:
+    description: Base ref or commit. Defaults to the pull request's base commit.
+    required: false
+    default: ""
+  head:
+    description: Head ref or commit. Defaults to the pull request's head commit, else HEAD.
+    required: false
+    default: ""
+  fail-on:
+    description: Lowest finding severity that fails the job (error, warning, notice, never).
+    required: false
+    default: error
+  comment:
+    description: >-
+      Post or update one pull request comment with the report (needs
+      `pull-requests: write`; skipped with a notice where the token is read-only).
+    required: false
+    default: "true"
+  annotations:
+    description: Emit file annotations on the pull request diff.
+    required: false
+    default: "true"
+  python-version:
+    description: Python used to run GitScenario.
+    required: false
+    default: "3.12"
+
+outputs:
+  exit-code:
+    description: 0 when the policy passed, 3 when a finding reached fail-on.
+    value: ${{ steps.review.outputs.exit-code }}
+  report-markdown:
+    description: Path of the Markdown report.
+    value: ${{ steps.review.outputs.markdown }}
+  report-json:
+    description: Path of the JSON report.
+    value: ${{ steps.review.outputs.json }}
+  sarif-file:
+    description: Path of the SARIF 2.1.0 report, for github/codeql-action/upload-sarif.
+    value: ${{ steps.review.outputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install GitScenario
+      shell: bash
+      run: |
+        python -m venv "$RUNNER_TEMP/gitscenario-venv"
+        py="$RUNNER_TEMP/gitscenario-venv/bin/python"
+        [ -x "$py" ] || py="$RUNNER_TEMP/gitscenario-venv/Scripts/python"
+        "$py" -m pip install --quiet "$GITHUB_ACTION_PATH"
+
+    - name: Review behaviour
+      id: review
+      shell: bash
+      # Every input reaches the script through the environment, never through
+      # expression interpolation, so no value can become shell code.
+      env:
+        INPUT_BASE: ${{ inputs.base }}
+        INPUT_HEAD: ${{ inputs.head }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_ANNOTATIONS: ${{ inputs.annotations }}
+        PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      run: |
+        set -u
+        venv="$RUNNER_TEMP/gitscenario-venv"
+        gs="$venv/bin/gitscenario"; [ -x "$gs" ] || gs="$venv/Scripts/gitscenario"
+        base="${INPUT_BASE:-$PR_BASE_SHA}"
+        head="${INPUT_HEAD:-${PR_HEAD_SHA:-HEAD}}"
+        if [ -z "$base" ]; then
+          echo "::error title=GitScenario::no base ref: set the 'base' input outside pull_request events"
+          exit 1
+        fi
+        out="$RUNNER_TEMP/gitscenario-review"
+        mkdir -p "$out"
+        args=(review "$base" "$head" --fail-on "$INPUT_FAIL_ON"
+              --markdown "$out/review.md" --json "$out/review.json" --sarif "$out/review.sarif")
+        if [ "$INPUT_ANNOTATIONS" = "true" ]; then args+=(--annotations); fi
+        set +e
+        "$gs" "${args[@]}"
+        rc=$?
+        set -e
+        {
+          echo "exit-code=$rc"
+          echo "markdown=$out/review.md"
+          echo "json=$out/review.json"
+          echo "sarif=$out/review.sarif"
+        } >> "$GITHUB_OUTPUT"
+        if [ "$rc" -ne 0 ] && [ "$rc" -ne 3 ]; then
+          exit "$rc"
+        fi
+        if [ -f "$out/review.md" ]; then cat "$out/review.md" >> "$GITHUB_STEP_SUMMARY"; fi
+
+    - name: Comment on the pull request
+      if: ${{ inputs.comment == 'true' && github.event.pull_request.number != '' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+        REPO: ${{ github.repository }}
+        PR: ${{ github.event.pull_request.number }}
+        BODY: ${{ steps.review.outputs.markdown }}
+      run: |
+        marker='<!-- gitscenario-review -->'
+        id=$(gh api --paginate "repos/$REPO/issues/$PR/comments" \
+          --jq ".[] | select(.user.type == \"Bot\" and (.body | startswith(\"$marker\"))) | .id" \
+          2>/dev/null | head -n 1) || id=""
+        if [ -n "$id" ]; then
+          gh api -X PATCH "repos/$REPO/issues/comments/$id" -F "body=@$BODY" >/dev/null \
+            || echo "::notice title=GitScenario::could not update the comment (read-only token?); the report is in the job summary"
+        else
+          gh api -X POST "repos/$REPO/issues/$PR/comments" -F "body=@$BODY" >/dev/null \
+            || echo "::notice title=GitScenario::could not comment (read-only token on fork pull requests); the report is in the job summary"
+        fi
+
+    - name: Enforce policy
+      if: ${{ steps.review.outputs.exit-code == '3' }}
+      shell: bash
+      env:
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        echo "::error title=GitScenario::behavioural findings reached fail-on=$INPUT_FAIL_ON (see the job summary)"
+        exit 1
