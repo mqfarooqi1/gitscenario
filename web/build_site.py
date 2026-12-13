@@ -3,15 +3,13 @@
     python web/build_site.py --base /gitscenario/ --wheels wheels/ --out _site
 
 The repository page is written twice, as app.html and as 404.html, so that GitHub
-Pages answers any /<owner>/<repo> address with it. Its content security policy
-allows the viewer's inline script and style by hash only.
+Pages answers any /<owner>/<repo> address with it. The atlas viewer is written as its
+own page, viewer.html, which the repository page fills by postMessage.
 """
 
 from __future__ import annotations
 
 import argparse
-import base64
-import hashlib
 import html
 import json
 import re
@@ -20,20 +18,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PYODIDE = "314.0.8"
-
-
-def _hash(text: str) -> str:
-    digest = base64.b64encode(hashlib.sha256(text.encode("utf-8")).digest()).decode()
-    return f"'sha256-{digest}'"
-
-
-def viewer_hashes() -> tuple[str, str]:
-    viewer = (ROOT / "src/gitscenario/viewer.html").read_text(encoding="utf-8")
-    style = re.search(r"<style>(.*?)</style>", viewer, re.S)
-    script = re.search(r"<script>(.*?)</script>", viewer, re.S)
-    if not style or not script:
-        raise SystemExit("viewer.html no longer has one inline <style> and one <script>")
-    return _hash(style.group(1)), _hash(script.group(1))
 
 
 def build(base: str, wheels: Path, out: Path) -> None:
@@ -50,12 +34,17 @@ def build(base: str, wheels: Path, out: Path) -> None:
     for n in names:
         shutil.copy2(wheels / n, out / "wheels" / n)
 
-    style_h, script_h = viewer_hashes()
+    # The viewer page is the CLI's self-contained viewer with no atlas embedded; the
+    # repository page sends it the atlas by postMessage into a sandboxed frame.
+    viewer = (ROOT / "src/gitscenario/viewer.html").read_text(encoding="utf-8")
+    viewer = viewer.replace("__ATLAS_JSON__", "null").replace("__TITLE__", "GitScenario")
+    (out / "viewer.html").write_text(viewer, encoding="utf-8")
+
     csp = "; ".join(
         [
             "default-src 'self'",
-            f"script-src 'self' {script_h}",
-            f"style-src 'self' https://fonts.googleapis.com {style_h}",
+            "script-src 'self'",
+            "style-src 'self' https://fonts.googleapis.com",
             "font-src https://fonts.gstatic.com",
             "img-src 'self' data:",
             "connect-src 'self'",

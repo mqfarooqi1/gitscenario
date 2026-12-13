@@ -113,8 +113,7 @@ a { color: var(--accent); }
 <script id="atlas-data" type="application/json">__ATLAS_JSON__</script>
 <script>
 "use strict";
-(function () {
-  const atlas = JSON.parse(document.getElementById("atlas-data").textContent);
+function render(atlas) {
   const $ = (id) => document.getElementById(id);
   const el = (tag, attrs, ...kids) => {
     const n = document.createElement(tag);
@@ -298,7 +297,20 @@ a { color: var(--accent); }
   if (byId.has(initial)) select(initial, true);
   else if (visible.length) select(visible[0].id, false);
   else $("detail").append(el("div", { class: "empty" }, "No scenarios were found. Supported today: pytest, unittest, Jest, Vitest (and describe/it-compatible) test files."));
-})();
+}
+
+const embedded = JSON.parse(document.getElementById("atlas-data").textContent);
+if (embedded) {
+  render(embedded);
+} else {
+  // Served empty by the web page, which sends the atlas into this sandboxed frame.
+  window.addEventListener("message", function onAtlas(e) {
+    if (e.source !== window.parent || !e.data || e.data.type !== "gitscenario-atlas") return;
+    window.removeEventListener("message", onAtlas);
+    render(e.data.atlas);
+  });
+  window.parent.postMessage({ type: "gitscenario-viewer-ready" }, "*");
+}
 </script>
 </body>
 </html>

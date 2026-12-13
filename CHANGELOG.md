@@ -17,6 +17,8 @@ All notable changes are recorded here. The format follows
 
 - The HTML viewer showed no scenario details inside a sandboxed frame: updating the URL
   hash threw there. It is now optional, and the viewer uses no inline style attributes.
+- The web page now loads the viewer as its own page and sends it the atlas by message, so
+  a cached page can no longer disagree with a newer viewer.
 
 ## [0.1.0] — 2026-12-14
 

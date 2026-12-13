@@ -68,7 +68,17 @@ function showResult(t, commit, out) {
   download("dl-md", `${stem}.atlas.md`, "text/markdown", out.markdown);
   download("dl-html", `${stem}.atlas.html`, "text/html", out.html);
   $("on-github").href = `https://github.com/${t.owner}/${t.repo}/tree/${commit}`;
-  $("viewer").srcdoc = out.html;
+  const frame = $("viewer");
+  const atlas = JSON.parse(out.atlas_json);
+  const onReady = (e) => {
+    if (e.source !== frame.contentWindow || !e.data || e.data.type !== "gitscenario-viewer-ready") return;
+    window.removeEventListener("message", onReady);
+    // The frame is sandboxed without same-origin, so its origin is opaque: "*" is the
+    // only target that reaches it. The atlas is public repository data.
+    frame.contentWindow.postMessage({ type: "gitscenario-atlas", atlas }, "*");
+  };
+  window.addEventListener("message", onReady);
+  frame.src = "viewer.html";
   $("result").hidden = false;
 }
 

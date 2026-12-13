@@ -23,9 +23,13 @@ and scans on a server would need paid infrastructure and would hold everyone's s
   workflow builds them for Pyodide 314 from their release tags (ABI 14, which Pyodide's
   tree-sitter 0.23.2 reads), then runs the browser code path under Node and requires the
   same scenario ids as the native scanner before Pages deploys.
-- The atlas is shown in the existing self-contained viewer inside a sandboxed frame
-  (`allow-scripts allow-popups` only). The page's content security policy allows the
-  viewer's inline script and style by SHA-256 hash, computed at build time.
+- The atlas is shown in the existing viewer, deployed as its own page with no atlas
+  embedded, inside a frame sandboxed to `allow-scripts allow-popups` (an opaque origin).
+  The repository page sends it the atlas by `postMessage` once it reports ready; it
+  accepts the message only from its parent. The repository page's content security
+  policy has no inline script or style at all. (A first version embedded the viewer with
+  `srcdoc` and allowed its inline code by hash; a cached page with old hashes next to a
+  new wheel broke it, so the two now share only the atlas format.)
 
 ## Consequences
 

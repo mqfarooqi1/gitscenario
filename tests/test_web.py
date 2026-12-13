@@ -177,8 +177,8 @@ def test_scan_files_reports_what_was_left_out() -> None:
 
 
 def test_viewer_works_inside_the_sandboxed_frame() -> None:
-    # The web page embeds the viewer in a sandboxed srcdoc frame under a hash-only CSP:
-    # there, history.replaceState throws and style attributes are refused.
+    # The web page shows the viewer in a sandboxed frame with an opaque origin, where
+    # history.replaceState can throw; inline style attributes would also need a CSP hole.
     viewer = (Path(__file__).resolve().parents[1] / "src/gitscenario/viewer.html").read_text(
         encoding="utf-8"
     )
@@ -187,3 +187,32 @@ def test_viewer_works_inside_the_sandboxed_frame() -> None:
     for line in script.splitlines():
         if "history.replaceState" in line:
             assert line.strip().startswith("try {"), line
+
+
+def test_build_site_writes_the_repository_page_and_an_empty_viewer(tmp_path: Path) -> None:
+    import importlib.util
+
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("build_site", root / "web/build_site.py")
+    assert spec and spec.loader
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    wheels = tmp_path / "wheels"
+    wheels.mkdir()
+    for name in (
+        "gitscenario-0.1.0-py3-none-any.whl",
+        "tree_sitter_javascript-0.23.1-cp39-abi3-pyemscripten_2026_0_wasm32.whl",
+        "tree_sitter_typescript-0.23.2-cp39-abi3-pyemscripten_2026_0_wasm32.whl",
+    ):
+        (wheels / name).write_bytes(b"")
+    out = tmp_path / "site"
+    mod.build("/gitscenario/", wheels, out)
+
+    page = (out / "404.html").read_text(encoding="utf-8")
+    assert page == (out / "app.html").read_text(encoding="utf-8")
+    assert '<base href="/gitscenario/">' in page
+    assert "/gitscenario/wheels/gitscenario-0.1.0-py3-none-any.whl" in page
+    assert "unsafe-inline" not in page and "unsafe-eval" not in page
+    viewer = (out / "viewer.html").read_text(encoding="utf-8")
+    assert '<script id="atlas-data" type="application/json">null</script>' in viewer
+    assert "gitscenario-atlas" in viewer
