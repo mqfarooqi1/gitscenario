@@ -14,7 +14,7 @@
   <a href="#install-and-run">Install</a> ·
   <a href="#use-it-from-coding-agents-mcp">Agents (MCP)</a> ·
   <a href="#safe-on-untrusted-code">Safety</a> ·
-  <a href="https://mqfarooqi1.github.io/gitscenario/">Website</a>
+  <a href="https://gitscenario.github.io/">Website</a>
 </p>
 
 GitScenario turns a repository's test suite into a *behavioural atlas*: a
@@ -85,12 +85,12 @@ that the claim holds today. GitScenario never presents it as runtime truth.
 
 ## Try it on any repository
 
-Open **https://mqfarooqi1.github.io/gitscenario/** and paste a public GitHub repository,
-or replace `github.com` with `mqfarooqi1.github.io/gitscenario` in any repository URL:
+Open **https://gitscenario.github.io/** and paste a public GitHub repository,
+or replace `github.com` with `gitscenario.github.io` in any repository URL:
 
 ```text
 https://github.com/pallets/click
-https://mqfarooqi1.github.io/gitscenario/pallets/click
+https://gitscenario.github.io/pallets/click
 ```
 
 The scan runs in your browser with [Pyodide](https://pyodide.org/): the page downloads

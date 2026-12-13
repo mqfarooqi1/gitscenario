@@ -7,6 +7,8 @@ All notable changes are recorded here. The format follows
 
 ### Added
 
+- The website moved to https://gitscenario.github.io/: map a repository at
+  `gitscenario.github.io/<owner>/<repo>`. The site repository rebuilds from this one.
 - In-browser scanning: the website maps any public GitHub repository at
   `/<owner>/<repo>`, running the scanner in the visitor's browser with Pyodide
   (`gitscenario.web`, `site/app.html`, `site/worker.js`, ADR 0011).

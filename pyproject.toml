@@ -39,7 +39,7 @@ dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.11", "mcp>=2.3,<3"]
 gitscenario = "gitscenario.cli:main"
 
 [project.urls]
-Homepage = "https://mqfarooqi1.github.io/gitscenario/"
+Homepage = "https://gitscenario.github.io/"
 Repository = "https://github.com/mqfarooqi1/gitscenario"
 Changelog = "https://github.com/mqfarooqi1/gitscenario/blob/main/CHANGELOG.md"
 Issues = "https://github.com/mqfarooqi1/gitscenario/issues"
