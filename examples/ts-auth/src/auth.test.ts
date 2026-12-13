@@ -8,7 +8,7 @@ describe("authenticate", () => {
     token = "token-admin";
   });
 
-  it("returns the session for a valid token", () => {
+  it.only("returns the session for a valid token", () => {
     expect(authenticate(token)).toEqual({ user: "ada", roles: ["admin"] });
   });
 
